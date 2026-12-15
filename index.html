@@ -100,17 +100,12 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 .sw.sel{border-color:#fff}
 #score{font:700 20px/52px inherit;padding:0 10px}
 #toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(8,10,14,.88);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
-#start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% -10%,rgba(142,240,196,.10) 0%,rgba(142,240,196,0) 55%),#07090D}
-#start .card{width:100%;max-width:440px;text-align:left;padding:26px 22px 24px;border-radius:26px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.10);box-shadow:0 40px 90px rgba(0,0,0,.6)}
-#start .eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin:0 0 14px}
-#start h1{font-size:clamp(38px,11vw,48px);line-height:1;margin:0 0 14px;letter-spacing:-.035em;font-weight:700}
+#start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:max(28px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% -10%,rgba(142,240,196,.10) 0%,rgba(142,240,196,0) 55%),#07090D}
+#start .card{width:100%;max-width:360px;text-align:center;padding:46px 28px 34px;border-radius:26px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.10);box-shadow:0 40px 90px rgba(0,0,0,.6)}
+#start h1{font-size:clamp(40px,12vw,54px);line-height:1;margin:0 0 44px;letter-spacing:-.035em;font-weight:700}
 #start h1 span{color:var(--acc)}
-#start p{color:var(--muted);margin:0 0 18px;font-size:16px;line-height:1.6}
-#start ul{margin:0 0 24px;padding:0;list-style:none;display:grid;gap:10px;color:var(--muted);font-size:15px}
-#start li{position:relative;padding-left:20px;line-height:1.45}
-#start li::before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--acc);opacity:.85}
-#go{width:100%;min-height:56px;font-size:17px;font-weight:600;background:var(--acc);color:var(--acc-ink);border:0;border-radius:16px;box-shadow:0 12px 30px rgba(142,240,196,.18)}
-#st{margin-top:14px;font-size:14px;color:#B9E7D6;min-height:20px}
+#go{width:100%;min-height:58px;font-size:17px;font-weight:600;background:var(--acc);color:var(--acc-ink);border:0;border-radius:16px;box-shadow:0 12px 30px rgba(142,240,196,.18)}
+#st{margin-top:16px;font-size:14px;line-height:1.45;color:#B9E7D6;min-height:20px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -152,6 +147,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <div class="row"><button data-act="clearDraw">Clear drawings</button><button data-act="keepDraw" id="bKeep">Keep drawings: Off</button></div>
     <h3>Play a YouTube link</h3>
     <div class="row"><input id="url" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button data-act="load">Play</button></div>
+    <p class="sub" style="margin:2px 0 0">Allow camera and motion when asked, and keep your free hand in front of the back camera.</p>
     <div class="row"><button data-act="close">Close menu</button></div>
   </div>
   <button id="menuBtn" data-act="menu">Menu</button>
@@ -163,14 +159,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 
 <div id="start">
   <div class="card">
-    <div class="eyebrow">Mixed reality, in the browser</div>
     <h1>Darshit <span>AR</span></h1>
-    <p>Darshit AR turns your phone into a mixed-reality headset. The camera becomes your window, your hands become the pointer, and your screens, objects and games float in the room around you.</p>
-    <ul>
-      <li>Open this in Safari and allow camera, motion and location (for weather)</li>
-      <li>Hold the phone in one hand, keep your other hand in front of the back camera</li>
-      <li>Good light makes hand tracking much better</li>
-    </ul>
     <button id="go">Start</button>
     <div id="st"></div>
   </div>
@@ -1068,7 +1057,7 @@ $('#go').addEventListener('click', async () => {
     const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
     cam.srcObject = s; await cam.play();
   } catch {
-    st('Camera blocked. Open this link in Safari and allow camera access.'); $('#go').disabled = false; return;
+    st('Camera blocked. Open this in Safari, then allow camera and motion.'); $('#go').disabled = false; return;
   }
   st('Loading hand tracking (about 8 MB)…');
   try { await loadHands(st); } catch { toast('Hand tracking failed to load. Finger taps still work'); }
