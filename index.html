@@ -33,6 +33,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.5 -a
 .panel.aim{outline-color:rgba(255,255,255,.35)}
 .panel.held{outline-color:var(--acc)}
 .panel[hidden]{display:none}
+.panel.fullscr .bar,.panel.fullscr .grab,.panel.fullscr .pctl{display:none}
 .scr{border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9}
 .scr{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .scr iframe{width:100%;height:100%;border:0;display:block}
@@ -1010,14 +1011,15 @@ function hideVCtl(){ if (!vctlShown) return; vctlShown = false; const e = $('#vc
 function flatOn(o, full){
   if (flatO) flatOff();
   flatO = o; o.element.hidden = false; hideRing(); toggleMenu(false);
+  o.element.classList.toggle('fullscr', !!full);
   const camEl = css.domElement.firstChild.firstChild, el = o.element;
   flatSaved = {camT: camEl.style.transform, camS: camEl.style.transformStyle, elT: el.style.transform};
   camEl.style.transform = 'none'; camEl.style.transformStyle = 'flat';
   for (const p of panels) if (p !== o) p.element.style.visibility = 'hidden';
   $('#gl').style.visibility = 'hidden';
   const w = el.offsetWidth, h = el.offsetHeight;
-  const k = full ? Math.min(W * .99 / w, (H - 150) / h) : Math.min(W * .96 / w, (H - 220) / h);
-  el.style.transform = `translate(${W / 2 - w / 2}px, ${H / 2 - h / 2 + (full ? -34 : 20)}px) scale(${k})`;
+  const k = full ? Math.min(W * .99 / w, (H - 210) / h) : Math.min(W * .96 / w, (H - 220) / h);
+  el.style.transform = `translate(${W / 2 - w / 2}px, ${H / 2 - h / 2 + (full ? -20 : 20)}px) scale(${k})`;
   fullMode = !!full;
   $('#flatBar').hidden = !!full;
   if (full) showVCtl();
@@ -1025,6 +1027,7 @@ function flatOn(o, full){
 function flatOff(){
   if (!flatO) return;
   const camEl = css.domElement.firstChild.firstChild, el = flatO.element;
+  el.classList.remove('fullscr');
   camEl.style.transform = flatSaved.camT; camEl.style.transformStyle = flatSaved.camS || 'preserve-3d'; el.style.transform = flatSaved.elT;
   for (const p of panels) p.element.style.visibility = '';
   $('#gl').style.visibility = '';
