@@ -10,14 +10,14 @@
 /* DARSHIT AR - look and feel
    IDEA: a calm, deliberate mixed-reality console that lives in your room
    PICTURE: floating glass screens and real 3D objects over the live camera
-   COLOUR and TYPE: near-black glass, one soft mint accent, tight system sans, 1px hairlines
+   COLOUR and TYPE: black and white only - white ink, black glass, grey hairlines, tight system sans
    LAYOUT: full-bleed camera, 3D panels, small HUD chip, menu sheet, tool bars */
 :root{
-  --acc:#8EF0C4;--acc-ink:#04170F;
-  --glass:rgba(10,13,19,.86);
+  --acc:#FFFFFF;--acc-ink:#000000;
+  --glass:rgba(0,0,0,.88);
   --surface:rgba(255,255,255,.06);
   --line:rgba(255,255,255,.12);
-  --ink:#EEF2F8;--muted:#A7B3C7;
+  --ink:#FFFFFF;--muted:#A3A3A3;
   --r:18px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.5 -a
 #world{position:fixed;inset:0;z-index:2}
 #world>div{pointer-events:none}
 .panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:12px;color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);outline:2px solid transparent;outline-offset:4px;transition:outline-color .15s}
-.panel.aim{outline-color:rgba(142,240,196,.35)}
+.panel.aim{outline-color:rgba(255,255,255,.35)}
 .panel.held{outline-color:var(--acc)}
 .panel[hidden]{display:none}
 .scr{border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9}
@@ -42,14 +42,14 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.5 -a
 .held .grab::after{background:var(--acc)}
 .bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 button{font:600 16px/1 inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;min-height:50px;padding:0 18px;cursor:pointer;transition:transform .12s,background .12s,border-color .12s}
-button.hover{background:rgba(142,240,196,.18);border-color:var(--acc)}
+button.hover{background:rgba(255,255,255,.16);border-color:var(--acc)}
 button.flash{transform:scale(.94);background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .wbar,.wlinks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .wbar{margin-bottom:10px}.wlinks{margin-top:10px}
 .btn{display:inline-flex;align-items:center;font:600 16px/1 inherit;color:var(--ink);text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;min-height:50px;padding:0 18px}
 .wbox{position:relative;height:540px;border-radius:12px;overflow:hidden;background:#fff}
 .wbox iframe{position:relative;z-index:1;width:100%;height:100%;border:0;display:block;background:transparent}
-.wtip{position:absolute;inset:auto 16px 16px;z-index:0;color:#3b4457;font-size:16px;text-align:center}
+.wtip{position:absolute;inset:auto 16px 16px;z-index:0;color:#4A4A4A;font-size:16px;text-align:center}
 .info h2{margin:2px 4px 10px;font-size:23px;line-height:1.15;letter-spacing:-.01em}
 .info p{margin:0 4px 9px;font-size:16px;color:var(--muted)}
 .info b{color:var(--acc)}
@@ -64,14 +64,14 @@ button.flash{transform:scale(.94);background:var(--acc);color:var(--acc-ink);bor
 .hrs div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 0}
 .hrs i{display:block;font-style:normal;font-size:21px}
 #hud{position:fixed;inset:0;z-index:6;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
-#chip{display:inline-flex;gap:9px;align-items:center;background:rgba(8,10,14,.72);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12px;letter-spacing:.01em;color:#DDE4F0}
-#chip i{width:8px;height:8px;border-radius:50%;background:#ff5d6c;display:inline-block}
+#chip{display:inline-flex;gap:9px;align-items:center;background:rgba(0,0,0,.72);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12px;letter-spacing:.01em;color:#EDEDED}
+#chip i{width:8px;height:8px;border-radius:50%;background:#7A7A7A;display:inline-block}
 #chip i.ok{background:var(--acc)}
 #menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);border:1px solid var(--line);border-radius:16px;min-height:54px;padding:0 24px}
-#menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(88px,calc(env(safe-area-inset-bottom) + 80px));background:#0B0E13;border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:12px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+#menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(88px,calc(env(safe-area-inset-bottom) + 80px));background:#000000;border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:12px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.55)}
 #menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden]{display:none}
 .hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);border:1px solid var(--line);border-radius:16px;min-height:54px;width:56px;padding:0;font-size:22px}
-#shot{pointer-events:auto;position:absolute;inset:0;background:rgba(4,6,9,.9);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:3}
+#shot{pointer-events:auto;position:absolute;inset:0;background:rgba(0,0,0,.94);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:3}
 #shot img{max-width:84vw;max-height:66vh;border-radius:14px;border:1px solid var(--line);-webkit-touch-callout:default}
 #shot p{margin:0;color:var(--muted)}
 .pctl{position:absolute;top:-92px;right:10px;display:flex;gap:12px}
@@ -81,9 +81,9 @@ button.flash{transform:scale(.94);background:var(--acc);color:var(--acc-ink);bor
 .app{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;min-height:0;padding:0;border-radius:50%;font-size:25px;border:1.5px solid rgba(255,255,255,.22);color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.45);animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
 .app span{display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
 .rclose{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:20px}
-.app.hover{transform:scale(1.16);border-color:var(--acc);z-index:2}.app.hover span{display:block;font-size:14px;background:rgba(8,10,14,.8);border:1px solid var(--line);padding:4px 9px;border-radius:9px}
+.app.hover{transform:scale(1.16);border-color:var(--acc);z-index:2}.app.hover span{display:block;font-size:14px;background:rgba(0,0,0,.85);border:1px solid var(--line);padding:4px 9px;border-radius:9px}
 @keyframes pop{from{transform:scale(0);opacity:0}}
-.kout{min-height:56px;background:rgba(8,10,14,.6);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:24px;margin-bottom:10px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.kout{min-height:56px;background:rgba(0,0,0,.6);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:24px;margin-bottom:10px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
 .kcar{display:inline-block;width:2px;height:28px;background:var(--acc);margin-left:2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .krow{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
@@ -99,13 +99,13 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 .sw{width:46px;padding:0;border:2px solid rgba(255,255,255,.2);border-radius:12px}
 .sw.sel{border-color:#fff}
 #score{font:700 20px/52px inherit;padding:0 10px}
-#toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(8,10,14,.88);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
-#start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:max(28px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% -10%,rgba(142,240,196,.10) 0%,rgba(142,240,196,0) 55%),#07090D}
+#toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(0,0,0,.88);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
+#start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:max(28px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% -10%,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 55%),#000000}
 #start .card{width:100%;max-width:360px;text-align:center;padding:46px 28px 34px;border-radius:26px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.10);box-shadow:0 40px 90px rgba(0,0,0,.6)}
 #start h1{font-size:clamp(40px,12vw,54px);line-height:1;margin:0 0 44px;letter-spacing:-.035em;font-weight:700}
 #start h1 span{color:var(--acc)}
-#go{width:100%;min-height:58px;font-size:17px;font-weight:600;background:var(--acc);color:var(--acc-ink);border:0;border-radius:16px;box-shadow:0 12px 30px rgba(142,240,196,.18)}
-#st{margin-top:16px;font-size:14px;line-height:1.45;color:#B9E7D6;min-height:20px}
+#go{width:100%;min-height:58px;font-size:17px;font-weight:600;background:var(--acc);color:var(--acc-ink);border:0;border-radius:16px;box-shadow:0 12px 30px rgba(255,255,255,.16)}
+#st{margin-top:16px;font-size:14px;line-height:1.45;color:#C9C9C9;min-height:20px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -120,10 +120,10 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 <div id="hud">
   <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
   <div class="tbar" id="drawBar" hidden>
-    <button class="sw sel" data-act="col" data-c="#8EF0C4" style="background:#8EF0C4"></button>
-    <button class="sw" data-act="col" data-c="#FF7AA8" style="background:#FF7AA8"></button>
-    <button class="sw" data-act="col" data-c="#FFD37A" style="background:#FFD37A"></button>
-    <button class="sw" data-act="col" data-c="#C3A6FF" style="background:#C3A6FF"></button>
+    <button class="sw sel" data-act="col" data-c="#FFFFFF" style="background:#FFFFFF"></button>
+    <button class="sw" data-act="col" data-c="#C4C4C4" style="background:#C4C4C4"></button>
+    <button class="sw" data-act="col" data-c="#8A8A8A" style="background:#8A8A8A"></button>
+    <button class="sw" data-act="col" data-c="#585858" style="background:#585858"></button>
     <button data-act="penMode" id="penB">✎ Free</button><button data-act="undo">Undo</button><button data-act="clearDraw">Clear</button><button data-act="exitMode">Done</button>
   </div>
   <div class="tbar" id="flatBar" hidden><span style="align-self:center;padding:0 8px;font-weight:600">Touch mode: tap inside the player with your finger</span><button data-act="flatOff" class="kgo">Done</button></div>
@@ -322,7 +322,7 @@ const INDIA = [['NIFTY 50', 'NSE:NIFTY'], ['Bank Nifty', 'NSE:BANKNIFTY'], ['Rel
 const stocks = makePanel(`
   <div class="wbar"><b class="stTitle" style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">Markets</b>
     <button data-act="stOverview">Market overview</button><button data-act="stClose">Close</button></div>
-  <div class="wbox" style="background:#131722"><iframe class="stf" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <div class="wbox" style="background:#000000"><iframe class="stf" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <div class="wlinks">${SYMS.map(([n, s]) => `<button data-act="stSym" data-s="${s}" data-n="${n}">${n}</button>`).join('')}</div>
   <p class="sub" style="margin:10px 6px 6px">Indian stocks (NSE/BSE) can't be shown inside other apps. Tap one with your finger to open it in TradingView:</p>
   <div class="wlinks">${INDIA.map(([n, s]) => `<a class="btn" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}">${n} ↗</a>`).join('')}</div>`, 760, 'stockp', 1300);
@@ -432,10 +432,10 @@ function parseId(s){
 /* ---------- space world ---------- */
 let world = 'room', showSkel = true;
 const stars = Array.from({length: 1400}, () => ({v: new THREE.Vector3().randomDirection().multiplyScalar(8000), s: Math.random() * 1.6 + .3, a: Math.random() * .7 + .3}));
-const nebulas = [[0.6, 0.2, -1, '142,240,196'], [-1, 0.4, 0.2, '190,110,255'], [0.2, -0.3, 1, '255,120,170'], [0.3, 1, 0.2, '80,140,255']]
+const nebulas = [[0.6, 0.2, -1, '255,255,255'], [-1, 0.4, 0.2, '200,200,200'], [0.2, -0.3, 1, '150,150,150'], [0.3, 1, 0.2, '90,90,90']]
   .map(([x, y, z, c]) => ({v: new THREE.Vector3(x, y, z).normalize().multiplyScalar(8000), c}));
 function drawEnv(){
-  ex.fillStyle = '#03050b'; ex.fillRect(0, 0, W, H);
+  ex.fillStyle = '#000000'; ex.fillRect(0, 0, W, H);
   for (const n of nebulas){
     const [x, y, z] = scrOf(n.v);
     if (z > 1 || !isFinite(x) || !isFinite(y) || Math.abs(x) > W * 4 || Math.abs(y) > H * 4) continue;
@@ -462,7 +462,7 @@ const std = (color, o = {}) => new THREE.MeshStandardMaterial({color, roughness:
 const MAKERS = [
   ['Planet', () => {
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(100, 48, 32), std(0x3d7cff, {roughness: .6})));
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(100, 48, 32), std(0xCFCFCF, {roughness: .6})));
     const ring = new THREE.Mesh(new THREE.RingGeometry(140, 205, 72), std(0xffc46b, {side: THREE.DoubleSide, transparent: true, opacity: .75}));
     ring.rotation.x = -1.2; g.add(ring);
     const moon = new THREE.Mesh(new THREE.SphereGeometry(22, 24, 16), std(0xdddddd));
@@ -472,7 +472,7 @@ const MAKERS = [
     const g = new THREE.Group(), red = std(0xff3b4e);
     g.add(new THREE.Mesh(new THREE.CylinderGeometry(42, 42, 190, 32), std(0xf2f4f8, {metalness: .4})));
     const nose = new THREE.Mesh(new THREE.ConeGeometry(42, 95, 32), red); nose.position.y = 142; g.add(nose);
-    const win = new THREE.Mesh(new THREE.SphereGeometry(17, 20, 14), std(0x8EF0C4, {metalness: .6, roughness: .1}));
+    const win = new THREE.Mesh(new THREE.SphereGeometry(17, 20, 14), std(0xE8E8E8, {metalness: .6, roughness: .1}));
     win.position.set(0, 40, 36); g.add(win);
     for (let i = 0; i < 3; i++){
       const fin = new THREE.Mesh(new THREE.BoxGeometry(6, 70, 55), red);
@@ -482,7 +482,7 @@ const MAKERS = [
     flame.position.y = -135; flame.rotation.x = Math.PI; g.add(flame); g.userData.flame = flame; return g;
   }],
   ['Knot', () => new THREE.Group().add(new THREE.Mesh(new THREE.TorusKnotGeometry(85, 26, 180, 24), std(0xff4fd8, {metalness: .7, roughness: .2})))],
-  ['Crystal', () => new THREE.Group().add(new THREE.Mesh(new THREE.IcosahedronGeometry(115, 0), std(0x8EF0C4, {flatShading: true, metalness: .3, roughness: .1, transparent: true, opacity: .9})))],
+  ['Crystal', () => new THREE.Group().add(new THREE.Mesh(new THREE.IcosahedronGeometry(115, 0), std(0xE8E8E8, {flatShading: true, metalness: .3, roughness: .1, transparent: true, opacity: .9})))],
   ['Donut', () => {
     const g = new THREE.Group();
     g.add(new THREE.Mesh(new THREE.TorusGeometry(90, 45, 32, 64), std(0xc98a4b, {roughness: .8})));
@@ -522,7 +522,7 @@ function setMode(m){
   toggleMenu(false);
 }
 /* air drawing: strokes live in 3D, hand size sets depth */
-const strokes = []; let stroke = null, penColor = '#8EF0C4';
+const strokes = []; let stroke = null, penColor = '#FFFFFF';
 let penLine = false;
 function onPanel(o, x, y){
   const d = rayDir(x, y), n = new THREE.Vector3(0, 0, 1).applyQuaternion(o.quaternion), den = n.dot(d);
@@ -609,11 +609,11 @@ function drawFx(dt){
 const menu = $('#menu');
 /* palm launcher: open palm -> app ring around your hand */
 const APPS = [
-  ['YouTube', '▶', '#ff2d2d', 'ytHere'], ['Browser', '🌐', '#3d7cff', 'webHere'], ['Spotify', '♫', '#1db954', 'spotify'],
-  ['Maps', '📍', '#34a853', 'maps'], ['Keyboard', '⌨', '#6c7385', 'kb'], ['Draw', '✎', '#FF7AA8', 'draw'],
-  ['Pop game', '🎈', '#ffb020', 'game'], ['3D', '🧊', '#14b8d6', 'obj'], ['Space', '✦', '#6b4cff', 'worldT'],
-  ['Weather', '☀', '#f5a623', 'wxHere'], ['Instagram', '◎', '#d62976', 'ext', 'https://instagram.com'],
-  ['X', '𝕏', '#222', 'ext', 'https://x.com'], ['Stocks', '📈', '#0f9d58', 'stHere'], ['Netflix', 'N', '#e50914', 'ext', 'https://www.netflix.com'], ['Snapshot', '📸', '#ff7a1a', 'snap'], ['PS5', '🎮', '#2f5bd3', 'psHere'], ['Settings', '⚙', '#555b6e', 'menu']
+  ['YouTube', '▶', '#FFFFFF', 'ytHere'], ['Browser', '🌐', '#BDBDBD', 'webHere'], ['Spotify', '♫', '#8A8A8A', 'spotify'],
+  ['Maps', '📍', '#D6D6D6', 'maps'], ['Keyboard', '⌨', '#5E5E5E', 'kb'], ['Draw', '✎', '#9A9A9A', 'draw'],
+  ['Pop game', '🎈', '#A8A8A8', 'game'], ['3D', '🧊', '#C9C9C9', 'obj'], ['Space', '✦', '#6E6E6E', 'worldT'],
+  ['Weather', '☀', '#9E9E9E', 'wxHere'], ['Instagram', '◎', '#7A7A7A', 'ext', 'https://instagram.com'],
+  ['X', '𝕏', '#3A3A3A', 'ext', 'https://x.com'], ['Stocks', '📈', '#B0B0B0', 'stHere'], ['Netflix', 'N', '#F2F2F2', 'ext', 'https://www.netflix.com'], ['Snapshot', '📸', '#8F8F8F', 'snap'], ['PS5', '🎮', '#6B6B6B', 'psHere'], ['Settings', '⚙', '#4F4F4F', 'menu']
 ];
 const ringEl = $('#ring');
 ringEl.innerHTML = APPS.map(([n, ic, c, a, u], i) => {
@@ -823,16 +823,16 @@ function pinchEnd(){
 let swapLR = false; const handCfg = {pointer: 'R'}; let sides = '';
 function drawHand(P, size){
   hx.beginPath(); PALM.forEach((i, k) => k ? hx.lineTo(...P[i]) : hx.moveTo(...P[i])); hx.closePath();
-  hx.fillStyle = 'rgba(210,220,255,.18)'; hx.fill();
+  hx.fillStyle = 'rgba(255,255,255,.18)'; hx.fill();
   hx.lineCap = hx.lineJoin = 'round';
-  hx.strokeStyle = 'rgba(210,220,255,.3)'; hx.lineWidth = size * .2;
+  hx.strokeStyle = 'rgba(255,255,255,.3)'; hx.lineWidth = size * .2;
   hx.beginPath(); for (const [a, b] of BONES){ hx.moveTo(...P[a]); hx.lineTo(...P[b]); } hx.stroke();
   hx.strokeStyle = 'rgba(255,255,255,.85)'; hx.lineWidth = 1.6; hx.stroke();
   hx.fillStyle = '#fff'; for (const p of P){ hx.beginPath(); hx.arc(p[0], p[1], 2.6, 0, 7); hx.fill(); }
   if (P.side && P.side !== '?'){
     const x = P[0][0], y = P[0][1] + 26;
-    hx.fillStyle = P.side === 'R' ? '#8EF0C4' : '#FF7AA8'; hx.beginPath(); hx.arc(x, y, 14, 0, 7); hx.fill();
-    hx.fillStyle = '#04170F'; hx.font = '700 15px -apple-system,system-ui,sans-serif'; hx.textAlign = 'center'; hx.textBaseline = 'middle'; hx.fillText(P.side, x, y + 1);
+    hx.fillStyle = P.side === 'R' ? '#FFFFFF' : '#9A9A9A'; hx.beginPath(); hx.arc(x, y, 14, 0, 7); hx.fill();
+    hx.fillStyle = '#000000'; hx.font = '700 15px -apple-system,system-ui,sans-serif'; hx.textAlign = 'center'; hx.textBaseline = 'middle'; hx.fillText(P.side, x, y + 1);
   }
 }
 function handle(dt){
@@ -907,18 +907,18 @@ function handle(dt){
   // ray + cursor
   const hot = !!hoverEl || pinching || !!over;
   const g = hx.createLinearGradient(P[0][0], P[0][1], cur.x, cur.y);
-  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, hot ? 'rgba(142,240,196,.95)' : 'rgba(255,255,255,.8)');
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, hot ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.8)');
   if (!pointing){ hx.strokeStyle = g; hx.lineWidth = 3; hx.beginPath(); hx.moveTo(...P[0]); hx.lineTo(cur.x, cur.y); hx.stroke(); }
   hx.beginPath(); hx.arc(cur.x, cur.y, pinching ? 9 : pointing ? 11 : 15, 0, 7);
-  hx.lineWidth = 3; hx.strokeStyle = mode === 'draw' ? penColor : hot ? '#8EF0C4' : '#fff'; hx.stroke();
-  if (pinching){ hx.fillStyle = mode === 'draw' ? penColor : '#8EF0C4'; hx.fill(); }
+  hx.lineWidth = 3; hx.strokeStyle = mode === 'draw' ? penColor : hot ? '#FFFFFF' : '#fff'; hx.stroke();
+  if (pinching){ hx.fillStyle = mode === 'draw' ? penColor : '#FFFFFF'; hx.fill(); }
   if (dwellT > .03){
     hx.beginPath(); hx.arc(cur.x, cur.y, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, dwellT / dwellNeed()));
-    hx.strokeStyle = '#8EF0C4'; hx.lineWidth = 5; hx.stroke();
+    hx.strokeStyle = '#FFFFFF'; hx.lineWidth = 5; hx.stroke();
   }
   if (palmT > .05 && !ringOn && palmPos){
     hx.beginPath(); hx.arc(palmPos[0], palmPos[1], size * .7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, palmT / .9));
-    hx.strokeStyle = '#8EF0C4'; hx.lineWidth = 6; hx.stroke();
+    hx.strokeStyle = '#FFFFFF'; hx.lineWidth = 6; hx.stroke();
   }
   return hands.map(h => h[8]);   // fingertips, for the pop game
 }
@@ -1000,7 +1000,7 @@ function snapshot(){
     const qd = [[-w, h], [w, h], [w, -h], [-w, -h]].map(([a, b]) => scrOf(o.localToWorld(new THREE.Vector3(a, b, 0))));
     if (qd.some(p => p[2] > 1 || !isFinite(p[0]))) continue;
     x.beginPath(); qd.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath();
-    x.fillStyle = 'rgba(18,20,28,.82)'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = 1.5; x.stroke();
+    x.fillStyle = 'rgba(0,0,0,.82)'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = 1.5; x.stroke();
     const cx = qd.reduce((a, p) => a + p[0], 0) / 4, cy = qd.reduce((a, p) => a + p[1], 0) / 4, pw = Math.hypot(qd[1][0] - qd[0][0], qd[1][1] - qd[0][1]);
     const label = k === 'clock' ? q(clock, '.t').textContent : k === 'wx' ? `${q(wx, '.wxI').textContent} ${q(wx, '.wxT').textContent}` : PNAME[k];
     x.fillStyle = '#fff'; x.font = `700 ${Math.max(12, Math.min(40, pw / 9))}px -apple-system,system-ui,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -1009,7 +1009,7 @@ function snapshot(){
   gl.render(glScene, camera); x.drawImage($('#gl'), 0, 0, W, H);
   x.drawImage(fxc, 0, 0, W, H); x.drawImage(hc, 0, 0, W, H);
   x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(W - 128, H - 40, 116, 28);
-  x.fillStyle = '#8EF0C4'; x.font = '700 13px -apple-system,system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('Darshit AR', W - 62, H - 25);
+  x.fillStyle = '#FFFFFF'; x.font = '700 13px -apple-system,system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('Darshit AR', W - 62, H - 25);
   const url = c.toDataURL('image/jpeg', .9);
   $('#shotImg').src = url; $('#shot').hidden = false; hideRing(); toggleMenu(false);
   $('#shareB').onclick = async () => {
