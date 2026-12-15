@@ -879,6 +879,7 @@ function handle(dt){
   sides = hands.map(h => h.side).sort().join('+');
   if (!hands.length){
     if (pinching) pinchEnd(); cur.on = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); sides = '';
+    vctlHold = 0; if (!fullMode) hideVCtl();
     if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }
     for (const o of panels) o.element.classList.remove('aim');
     return [];
