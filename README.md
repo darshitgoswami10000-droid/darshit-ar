@@ -1,6 +1,15 @@
-# SK Vision
+# Darshit AR
 
-Phone mixed reality in the browser: camera passthrough, MediaPipe hand tracking, floating YouTube screen.
+Mixed reality in the browser. Your phone's camera becomes the window, MediaPipe hand tracking becomes the pointer, and screens, 3D objects and games float in the room around you. Open it on a phone, allow the camera, press Start.
 
-Original project: SK-Vision by Sudhakaran_roni, https://github.com/Sudhakaran7/SK-Vision
-MIT licence: the original copyright notice is kept in LICENSE.
+- `index.html` - the app. Serve it over HTTPS and open it on the phone.
+- `cast.html` - optional PS5 Remote Play cast page. Open it on a Mac, then in the app: Menu -> PS5 cast -> type the code.
+
+## Attribution
+
+Based on **SK-Vision** by **Sudhakaran_roni** - https://github.com/Sudhakaran7/SK-Vision - MIT licensed.
+This version is **modified**: rebranded as Darshit AR and restyled, with the same features. The original copyright notice is kept unchanged in `LICENSE`.
+
+## Licence
+
+MIT. See `LICENSE`.
