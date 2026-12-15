@@ -139,7 +139,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
   <div id="vctl" hidden>
     <button data-act="vExit" id="vExitB" class="big" hidden aria-label="Exit full screen">✕</button>
     <button data-act="vPrev" aria-label="Previous video">⏮</button>
-    <button data-act="play" class="playB big" aria-label="Play or pause">▶</button>
+    <button data-act="vPlay" class="playB big" aria-label="Play full screen">▶</button>
     <button data-act="vNext" aria-label="Next video">⏭</button>
     <button data-act="back" aria-label="Back 10 seconds">−10</button>
     <button data-act="fwd" aria-label="Forward 10 seconds">+10</button>
@@ -697,6 +697,8 @@ const acts = {
   snap: () => snapshot(), shotClose: () => { $('#shot').hidden = true; },
   sound: () => { if (!ps.element.hidden && psSound()) return toast('PS5 sound on'); ytCmd('unMute'); ytCmd('setVolume', [100]); muted = false; syncBtns(); flatOn(vid); toast('Tap the speaker / unmute icon on the video, then Done'); },
   flat: e => { const o = NAMED[e.dataset.p]; if (o) flatOn(o); },
+  // touching Play goes full screen and starts playing; in full screen it pauses
+  vPlay: () => { if (!fullMode){ flatOn(vid, true); ytCmd('playVideo'); } else ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'); },
   vPrev: () => { prevVideo(); front(vid); },
   vNext: () => { nextVideo(); front(vid); },
   vFull: () => { if (flatO === vid && fullMode) return; flatOn(vid, true); front(vid); },
