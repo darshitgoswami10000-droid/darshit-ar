@@ -99,6 +99,10 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 .sw{width:46px;padding:0;border:2px solid rgba(255,255,255,.2);border-radius:12px}
 .sw.sel{border-color:#fff}
 #score{font:700 20px/52px inherit;padding:0 10px}
+#vctl{position:fixed;left:10px;right:10px;bottom:max(88px,calc(env(safe-area-inset-bottom) + 80px));z-index:7;display:flex;gap:6px;justify-content:center;background:rgba(0,0,0,.9);border:1px solid var(--line);border-radius:18px;padding:8px;max-width:520px;margin:auto;pointer-events:auto}
+#vctl[hidden],#vctl button[hidden]{display:none}
+#vctl button{flex:1;min-width:0;min-height:50px;padding:0;font-size:19px;line-height:1;border-radius:12px}
+#vctl .big{flex:1.5;font-size:22px}
 #toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(0,0,0,.88);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
 #start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:max(28px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% -10%,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 55%),#000000}
 #start .card{width:100%;max-width:360px;text-align:center;padding:46px 28px 34px;border-radius:26px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.10);box-shadow:0 40px 90px rgba(0,0,0,.6)}
@@ -131,6 +135,16 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <span id="score">0 · 60s</span><button data-act="exitMode">Quit game</button>
   </div>
   <div id="toast"></div>
+  <div id="vctl" hidden>
+    <button data-act="vExit" id="vExitB" class="big" hidden aria-label="Exit full screen">✕</button>
+    <button data-act="vPrev" aria-label="Previous video">⏮</button>
+    <button data-act="play" class="playB big" aria-label="Play or pause">▶</button>
+    <button data-act="vNext" aria-label="Next video">⏭</button>
+    <button data-act="back" aria-label="Back 10 seconds">−10</button>
+    <button data-act="fwd" aria-label="Forward 10 seconds">+10</button>
+    <button data-act="mute" class="muteB" aria-label="Mute">🔇</button>
+    <button data-act="vFull" aria-label="Full screen">⛶</button>
+  </div>
   <div id="ring" hidden></div>
   <div id="menu" hidden>
     <h3>Play</h3>
@@ -235,7 +249,7 @@ const info = makePanel(`
   <p><b>Pinch</b> thumb + index also clicks</p>
   <p><b>Pinch + hold</b> on a screen to move it, on a 3D object to spin it</p>
   <p><b>Both hands pinching</b>, pull apart to resize</p>
-  <p><b>Open palm, hold still</b> for the menu</p>`, 400, 'info');
+  <p><b>Open palm</b> brings up the video controls; hold it still for the app ring</p>`, 400, 'info');
 const web = makePanel(`
   <div class="wbar"><button data-act="wBack">Back</button><button data-act="wReload">Reload</button>
     <a class="btn wOpen" target="_blank" rel="noopener">Open in Safari</a><button data-act="flat" data-p="web">👆 Touch</button><button data-act="wClose">Close</button></div>
@@ -407,7 +421,7 @@ const yt = () => q(vid, '.yt');
 function ytCmd(func, args = []){ yt().contentWindow && yt().contentWindow.postMessage(JSON.stringify({event: 'command', func, args}), '*'); }
 let ytId = '';
 function loadYT(id){
-  ytId = id; const f = yt(); muted = true; ytState = -1; ytTime = 0;
+  ytId = id; const pi = PLAYLIST.indexOf(id); if (pi >= 0) plIdx = pi; const f = yt(); muted = true; ytState = -1; ytTime = 0;
   const origin = location.origin && location.origin !== 'null' ? '&origin=' + encodeURIComponent(location.origin) : '';
   f.onload = () => f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
   f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&mute=1${origin}`;
@@ -422,12 +436,27 @@ addEventListener('message', e => {
   if ('muted' in i) muted = i.muted;
   syncBtns();
 });
-function syncBtns(){ q(vid, '.playB').textContent = ytState === 1 ? 'Pause' : 'Play'; q(vid, '.muteB').textContent = muted ? 'Sound on' : 'Mute'; }
+function syncBtns(){
+  q(vid, '.playB').textContent = ytState === 1 ? 'Pause' : 'Play'; q(vid, '.muteB').textContent = muted ? 'Sound on' : 'Mute';
+  const pb = document.querySelector('#vctl .playB'), mb = document.querySelector('#vctl .muteB');
+  if (pb) pb.textContent = ytState === 1 ? '⏸' : '▶';
+  if (mb) mb.textContent = muted ? '🔇' : '🔊';
+}
 function parseId(s){
   s = (s || '').trim();
   const m = s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
   return m ? m[1] : (/^[\w-]{11}$/.test(s) ? s : null);
 }
+
+/* ---------- his channel: next / previous ---------- */
+const PLAYLIST = ['sT3o-CnESD0', 'E7EVg679QdE', 'AnWuETsRoPA', 'wtBCbCjX26w'];
+let plIdx = 0;
+function playIdx(i){
+  plIdx = (i + PLAYLIST.length) % PLAYLIST.length;
+  loadYT(PLAYLIST[plIdx]);
+  toast('Video ' + (plIdx + 1) + ' of ' + PLAYLIST.length);
+}
+const nextVideo = () => playIdx(plIdx + 1), prevVideo = () => playIdx(plIdx - 1);
 
 /* ---------- space world ---------- */
 let world = 'room', showSkel = true;
@@ -667,6 +696,10 @@ const acts = {
   snap: () => snapshot(), shotClose: () => { $('#shot').hidden = true; },
   sound: () => { if (!ps.element.hidden && psSound()) return toast('PS5 sound on'); ytCmd('unMute'); ytCmd('setVolume', [100]); muted = false; syncBtns(); flatOn(vid); toast('Tap the speaker / unmute icon on the video, then Done'); },
   flat: e => { const o = NAMED[e.dataset.p]; if (o) flatOn(o); },
+  vPrev: () => { prevVideo(); front(vid); },
+  vNext: () => { nextVideo(); front(vid); },
+  vFull: () => { if (flatO === vid && fullMode) return; flatOn(vid, true); front(vid); },
+  vExit: () => flatOff(),
   flatOff: () => flatOff(),
   beep: () => { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
       o.frequency.value = 660; g.gain.value = .25; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .4);
@@ -894,10 +927,15 @@ function handle(dt){
   const isOpen = Q => { const sz = dist(Q[0], Q[9]) || 1, e2 = (t, p) => dist(Q[0], Q[t]) > dist(Q[0], Q[p]) * 1.12;
     return dist(Q[4], Q[8]) / sz > .6 && [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => e2(t, p)); };
   const PH = hands.find(h => h !== P && isOpen(h)) || (isOpen(P) && !pinching ? P : null);
+  // open palm -> the video controls come up; keep them while you point at them
+  if (PH) vctlHold = 3; else vctlHold -= dt;
+  if (hoverEl && hoverEl.closest && hoverEl.closest('#vctl')) vctlHold = Math.max(vctlHold, 2.5);
+  if (fullMode) vctlHold = Math.max(vctlHold, 1);
+  if (vctlHold > 0) showVCtl(); else hideVCtl();
   if (PH){
     const psz = dist(PH[0], PH[9]) || 1;
     if (palmPos && dist(palmPos, PH[9]) < psz * .35) palmT += dt; else { palmT = 0; palmPos = PH[9]; }
-    if (!ringOn && palmT > .45) showRing(PH[9][0], PH[9][1] - psz * .3);
+    if (!ringOn && palmT > 1.1){ showRing(PH[9][0], PH[9][1] - psz * .3); hideVCtl(); vctlHold = 0; }
     if (ringOn){ ringAt(PH[9][0], PH[9][1] - psz * .3); ringKeep = 2.5; }
   } else {
     palmT = 0; palmPos = null;
@@ -917,7 +955,7 @@ function handle(dt){
     hx.strokeStyle = '#FFFFFF'; hx.lineWidth = 5; hx.stroke();
   }
   if (palmT > .05 && !ringOn && palmPos){
-    hx.beginPath(); hx.arc(palmPos[0], palmPos[1], size * .7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, palmT / .9));
+    hx.beginPath(); hx.arc(palmPos[0], palmPos[1], size * .7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, palmT / 1.1));
     hx.strokeStyle = '#FFFFFF'; hx.lineWidth = 6; hx.stroke();
   }
   return hands.map(h => h[8]);   // fingertips, for the pop game
@@ -964,8 +1002,11 @@ function restoreLayout(){
 }
 
 /* ---------- touch mode: lay one screen flat so finger taps reach the player inside it ---------- */
-let flatO = null, flatSaved = null;
-function flatOn(o){
+let flatO = null, flatSaved = null, fullMode = false;
+let vctlHold = 0, vctlShown = false;
+function showVCtl(){ const e = $('#vctl'); if (!e) return; vctlShown = true; e.hidden = false; const x = $('#vExitB'); if (x) x.hidden = !fullMode; }
+function hideVCtl(){ if (!vctlShown) return; vctlShown = false; const e = $('#vctl'); if (e) e.hidden = true; }
+function flatOn(o, full){
   if (flatO) flatOff();
   flatO = o; o.element.hidden = false; hideRing(); toggleMenu(false);
   const camEl = css.domElement.firstChild.firstChild, el = o.element;
@@ -973,9 +1014,12 @@ function flatOn(o){
   camEl.style.transform = 'none'; camEl.style.transformStyle = 'flat';
   for (const p of panels) if (p !== o) p.element.style.visibility = 'hidden';
   $('#gl').style.visibility = 'hidden';
-  const w = el.offsetWidth, h = el.offsetHeight, k = Math.min(W * .96 / w, (H - 220) / h);
-  el.style.transform = `translate(${W / 2 - w / 2}px, ${H / 2 - h / 2 + 20}px) scale(${k})`;
-  $('#flatBar').hidden = false;
+  const w = el.offsetWidth, h = el.offsetHeight;
+  const k = full ? Math.min(W * .99 / w, (H - 150) / h) : Math.min(W * .96 / w, (H - 220) / h);
+  el.style.transform = `translate(${W / 2 - w / 2}px, ${H / 2 - h / 2 + (full ? -34 : 20)}px) scale(${k})`;
+  fullMode = !!full;
+  $('#flatBar').hidden = !!full;
+  if (full) showVCtl();
 }
 function flatOff(){
   if (!flatO) return;
@@ -985,6 +1029,7 @@ function flatOff(){
   $('#gl').style.visibility = '';
   flatO.position.x += .01;   // make the 3D renderer redraw this screen
   flatO = null; $('#flatBar').hidden = true;
+  fullMode = false; const x = $('#vExitB'); if (x) x.hidden = true;
 }
 
 /* ---------- snapshot: room + screens + 3D + drawings in one picture ---------- */
