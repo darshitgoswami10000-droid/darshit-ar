@@ -111,6 +111,28 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 #start h1 span{color:var(--acc)}
 #go{width:100%;min-height:58px;font-size:17px;font-weight:600;background:var(--acc);color:var(--acc-ink);border:0;border-radius:16px;box-shadow:0 12px 30px rgba(255,255,255,.16)}
 #st{margin-top:16px;font-size:14px;line-height:1.45;color:#C9C9C9;min-height:20px}
+/* ---------- reels: full-screen vertical feed ---------- */
+#reels{position:fixed;inset:0;z-index:8;background:#000;display:none;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+#reels.on{display:block}
+#reels::-webkit-scrollbar{width:0;height:0}
+.reel{position:relative;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+.rstage{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);aspect-ratio:16/9;width:100%;background:#000}
+.rstage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.rnum{position:absolute;top:max(18px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.14em;color:#B9B9B9;z-index:3}
+.rtop{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;z-index:3}
+.rtop button{min-height:44px;padding:0 18px;border-radius:999px;background:rgba(0,0,0,.6);font-size:15px}
+.rmeta{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:70px 76px max(24px,env(safe-area-inset-bottom)) 18px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.84) 58%)}
+.rmeta b{display:block;font-size:16px;font-weight:700;line-height:1.32;margin-bottom:6px}
+.rmeta span{display:block;font-size:13px;color:#B9B9B9}
+.rrail{position:absolute;right:10px;bottom:max(24px,env(safe-area-inset-bottom));z-index:3;display:grid;gap:10px;justify-items:center}
+.rrail button{width:58px;min-height:58px;padding:4px 0;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;gap:1px}
+.rrail button i{font-style:normal;font-size:21px;line-height:1}
+.rrail button em{font-style:normal;font-size:10px;font-weight:600;color:#C9C9C9;letter-spacing:.02em}
+.rrail button.on{background:#fff;border-color:#fff}
+.rrail button.on i,.rrail button.on em{color:#000}
+.rswipe{position:absolute;left:50%;top:62%;transform:translateX(-50%);z-index:3;font-size:13px;line-height:1.5;color:#DADADA;text-align:center;pointer-events:none;animation:bob 1.8s ease-in-out infinite;max-width:78vw}
+@keyframes bob{0%,100%{transform:translate(-50%,0);opacity:.5}50%{transform:translate(-50%,-10px);opacity:1}}
+#rtip{position:absolute;left:50%;bottom:max(96px,calc(env(safe-area-inset-bottom) + 80px));transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.88);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:13px;opacity:0;transition:opacity .25s;width:max-content;max-width:86vw;text-align:center;pointer-events:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -150,6 +172,8 @@ button.sel{border-color:var(--acc);color:var(--acc)}
   <div id="menu" hidden>
     <h3>Play</h3>
     <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button><button data-act="stHere">Stocks</button></div>
+    <h3>Reels</h3>
+    <div class="row"><button data-act="reels">Open reels feed</button><span class="sub" style="align-self:center">Two fingers up = next, down = back</span></div>
     <h3>World</h3>
     <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button></div>
     <h3>PS5 cast</h3>
@@ -639,7 +663,7 @@ function drawFx(dt){
 const menu = $('#menu');
 /* palm launcher: open palm -> app ring around your hand */
 const APPS = [
-  ['YouTube', '▶', '#FFFFFF', 'ytHere'], ['Browser', '🌐', '#BDBDBD', 'webHere'], ['Spotify', '♫', '#8A8A8A', 'spotify'],
+  ['YouTube', '▶', '#FFFFFF', 'ytHere'], ['Reels', '🎞', '#EDEDED', 'reels'], ['Browser', '🌐', '#BDBDBD', 'webHere'], ['Spotify', '♫', '#8A8A8A', 'spotify'],
   ['Maps', '📍', '#D6D6D6', 'maps'], ['Keyboard', '⌨', '#5E5E5E', 'kb'], ['Draw', '✎', '#9A9A9A', 'draw'],
   ['Pop game', '🎈', '#A8A8A8', 'game'], ['3D', '🧊', '#C9C9C9', 'obj'], ['Space', '✦', '#6E6E6E', 'worldT'],
   ['Weather', '☀', '#9E9E9E', 'wxHere'], ['Instagram', '◎', '#7A7A7A', 'ext', 'https://instagram.com'],
@@ -704,6 +728,16 @@ const acts = {
   vFull: () => { if (flatO === vid && fullMode) return; flatOn(vid, true); front(vid); },
   vExit: () => flatOff(),
   flatOff: () => flatOff(),
+  reels: () => openReels(), reelsClose: () => closeReels(),
+  reelLike: e => { const id = REELS[+e.dataset.i].id; if (LIKES[id]) delete LIKES[id]; else LIKES[id] = 1;
+    try { localStorage.setItem('skv-reel-likes', JSON.stringify(LIKES)); } catch {} reelLikeState(); },
+  reelSound: () => { reelMuted = !reelMuted; const f = reelFrames.get(reelIdx); if (f) reelMsg(f, reelMuted ? 'mute' : 'unMute');
+    for (const b of reelsEl.querySelectorAll('[data-act="reelSound"]')){
+      b.querySelector('i').innerHTML = reelMuted ? '&#128263;' : '&#128266;';
+      b.querySelector('em').textContent = reelMuted ? 'Sound' : 'Mute';
+    }
+    reelTip(reelMuted ? 'Sound off' : 'Sound on'); },
+  reelAR: e => { loadYT(REELS[+e.dataset.i].id); front(vid); closeReels(); toast('Playing on the floating screen'); },
   beep: () => { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
       o.frequency.value = 660; g.gain.value = .25; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .4);
       toast('Heard a beep? Then the phone is fine. If not: volume up, Silent mode off'); } catch { toast('Tap Sound test with your finger'); } },
@@ -779,7 +813,7 @@ function twoHandScale(span){
 let touchDrag = false;
 document.addEventListener('dblclick', e => { if (e.target.closest('[data-act],input,iframe')) return; const p = e.target.closest('.panel'); if (p) focusToggle(p._obj); });
 document.addEventListener('pointerdown', e => {
-  if (e.target.closest('[data-act],input,iframe,#menu,.tbar')) return;
+  if (e.target.closest('[data-act],input,iframe,#menu,.tbar,#reels')) return;
   const p = e.target.closest('.panel');
   if (p) startDrag('panel', p._obj, e.clientX, e.clientY);
   else { const o = objAt(e.clientX, e.clientY); if (!o) return; startDrag('obj', o, e.clientX, e.clientY); }
@@ -837,6 +871,7 @@ function pinchStart(size){
   pinching = true;
   const t = hoverEl || pick(cur.x, cur.y);        // sticky: use what you were aiming at before fingers closed
   if (t){ run(t); return; }
+  if (reelOn){ reelGrab = {y: cur.y, top: reelsEl.scrollTop}; return; }   // pinch + drag scrolls the feed
   if (mode === 'draw'){
     const p = panelAt(cur.x, cur.y), loc = p && onPanel(p, cur.x, cur.y);
     stroke = loc ? {c: penColor, panel: p, pts: [loc]} : {c: penColor, pts: [penPoint(cur.x, cur.y, size)]};
@@ -851,6 +886,7 @@ function pinchStart(size){
 }
 function pinchEnd(){
   pinching = false;
+  if (reelGrab){ reelGrab = null; reelSnap(); }
   if (pend && !drag && pend.video && performance.now() - pend.t < 350) playTimer = setTimeout(() => acts.play(), 380);
   pend = null; stroke = null; endDrag();
 }
@@ -881,7 +917,7 @@ function handle(dt){
   hands.sort((a, b) => (b.side === handCfg.pointer) - (a.side === handCfg.pointer));
   sides = hands.map(h => h.side).sort().join('+');
   if (!hands.length){
-    if (pinching) pinchEnd(); cur.on = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); sides = '';
+    if (pinching) pinchEnd(); cur.on = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); sides = ''; sw = null;
     vctlHold = 0; if (!fullMode) hideVCtl();
     if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }
     for (const o of panels) o.element.classList.remove('aim');
@@ -891,6 +927,7 @@ function handle(dt){
   const P = hands[0], size = dist(P[0], P[9]) || 1, pd = dist(P[4], P[8]) / size;
   const ext = (t, p) => dist(P[0], P[t]) > dist(P[0], P[p]) * 1.12;
   const pointing = ext(8, 6) && !ext(12, 10) && !ext(16, 14) && pd > .42;
+  if (reelOn) reelGesture(P, pointing, size);   // two fingers + hand throw = next / previous reel
 
   // cursor: fingertip when pointing, between thumb and index otherwise
   const tx = pointing ? P[8][0] : (P[4][0] + P[8][0]) / 2, ty = pointing ? P[8][1] : (P[4][1] + P[8][1]) / 2;
@@ -908,6 +945,7 @@ function handle(dt){
       else { const [lx, ly] = scrOf(strokeWorld(stroke, stroke.pts[stroke.pts.length - 1])); if (Math.hypot(lx - cur.x, ly - cur.y) > 3) stroke.pts.push(np); }
     }
   }
+  if (pinching && reelGrab) reelsEl.scrollTop = reelGrab.top + (reelGrab.y - cur.y);
   if (drag && pinching){
     const H2 = hands[1];
     if (H2 && dist(H2[4], H2[8]) / (dist(H2[0], H2[9]) || 1) < .36) twoHandScale(Math.max(30, dist([cur.x, cur.y], [(H2[4][0] + H2[8][0]) / 2, (H2[4][1] + H2[8][1]) / 2])));
@@ -926,20 +964,21 @@ function handle(dt){
 
   // fist (all four fingers curled) closes the app ring and the settings menu
   const isFist = Q => [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => dist(Q[0], Q[t]) < dist(Q[0], Q[p]) * 1.0);
-  if (hands.some(isFist)){ fistT += dt; if (fistT > .25 && (ringOn || !menu.hidden)){ hideRing(); toggleMenu(false); fistT = -1; } } else fistT = 0;
+  if (hands.some(isFist)){ fistT += dt; if (fistT > .25 && (ringOn || !menu.hidden || reelOn)){ hideRing(); toggleMenu(false); closeReels(); fistT = -1; } } else fistT = 0;
   // open palm (either hand) held still -> app ring around that hand
   const isOpen = Q => { const sz = dist(Q[0], Q[9]) || 1, e2 = (t, p) => dist(Q[0], Q[t]) > dist(Q[0], Q[p]) * 1.12;
     return dist(Q[4], Q[8]) / sz > .6 && [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => e2(t, p)); };
   const PH = hands.find(h => h !== P && isOpen(h)) || (isOpen(P) && !pinching ? P : null);
   // open palm -> the video controls come up; keep them while you point at them
   if (PH) vctlHold = 3; else vctlHold -= dt;
+  if (reelOn) vctlHold = 0;
   if (hoverEl && hoverEl.closest && hoverEl.closest('#vctl')) vctlHold = Math.max(vctlHold, 2.5);
   if (fullMode) vctlHold = Math.max(vctlHold, 1);
   if (vctlHold > 0) showVCtl(); else hideVCtl();
   if (PH){
     const psz = dist(PH[0], PH[9]) || 1;
     if (palmPos && dist(palmPos, PH[9]) < psz * .35) palmT += dt; else { palmT = 0; palmPos = PH[9]; }
-    if (!ringOn && palmT > 1.1){ showRing(PH[9][0], PH[9][1] - psz * .3); hideVCtl(); vctlHold = 0; }
+    if (!reelOn && !ringOn && palmT > 1.1){ showRing(PH[9][0], PH[9][1] - psz * .3); hideVCtl(); vctlHold = 0; }
     if (ringOn){ ringAt(PH[9][0], PH[9][1] - psz * .3); ringKeep = 2.5; }
   } else {
     palmT = 0; palmPos = null;
@@ -1070,6 +1109,97 @@ function snapshot(){
   };
 }
 
+/* ---------- reels: Instagram-style vertical feed ---------- */
+const REELS = [
+  {id: 'sT3o-CnESD0', t: 'Munki and Trunk · 1 hour episodes', s: 'Darshit Goswami'},
+  {id: 'E7EVg679QdE', t: 'Munki and Trunk · 1 hour episodes', s: 'Darshit Goswami'},
+  {id: 'AnWuETsRoPA', t: 'Munki and Trunk · 1 hour episodes', s: 'Darshit Goswami'},
+  {id: 'wtBCbCjX26w', t: 'Munki and Trunk · 30 min episodes', s: 'Darshit Goswami'}
+];
+const reelsEl = document.createElement('section');
+reelsEl.id = 'reels';
+reelsEl.innerHTML = REELS.map((r, i) => `
+  <div class="reel" data-i="${i}">
+    <div class="rstage"></div>
+    <div class="rnum">${i + 1} / ${REELS.length}</div>
+    <div class="rtop"><button data-act="reelsClose">Close</button></div>
+    <div class="rmeta"><b>${r.t}</b><span>${r.s}</span></div>
+    <div class="rrail">
+      <button data-act="reelLike" data-i="${i}"><i>&#9825;</i><em>0</em></button>
+      <button data-act="reelSound"><i>&#128263;</i><em>Sound</em></button>
+      <button data-act="reelAR" data-i="${i}"><i>&#10530;</i><em>AR</em></button>
+    </div>
+    ${i === 0 ? '<div class="rswipe"><b>Swipe up</b><br>or raise two fingers and move your hand up</div>' : ''}
+  </div>`).join('') + '<div id="rtip"></div>';
+document.body.appendChild(reelsEl);
+const rtip = reelsEl.querySelector('#rtip');
+let rtipT = 0;
+function reelTip(t){ rtip.textContent = t; rtip.style.opacity = 1; clearTimeout(rtipT); rtipT = setTimeout(() => rtip.style.opacity = 0, 1800); }
+
+let reelOn = false, reelIdx = -1, reelMuted = true, reelGrab = null, sw = null;
+const reelFrames = new Map();
+const LIKES = (() => { try { return JSON.parse(localStorage.getItem('skv-reel-likes') || '{}'); } catch { return {}; } })();
+function reelLikeState(){
+  for (const b of reelsEl.querySelectorAll('[data-act="reelLike"]')){
+    const on = !!LIKES[REELS[+b.dataset.i].id];
+    b.classList.toggle('on', on);
+    b.querySelector('i').innerHTML = on ? '&#9829;' : '&#9825;';
+    b.querySelector('em').textContent = on ? '1' : '0';
+  }
+}
+function reelMsg(f, func, args = []){ try { f.contentWindow.postMessage(JSON.stringify({event: 'command', func, args}), '*'); } catch {} }
+function reelLoad(i){
+  const card = reelsEl.children[i]; if (!card) return;
+  let f = reelFrames.get(i);
+  if (f){ reelMsg(f, 'playVideo'); reelMsg(f, reelMuted ? 'mute' : 'unMute'); return; }
+  const r = REELS[i], org = location.origin && location.origin !== 'null' ? '&origin=' + encodeURIComponent(location.origin) : '';
+  f = document.createElement('iframe');
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.src = 'https://www.youtube.com/embed/' + r.id + '?autoplay=1&mute=1&playsinline=1&loop=1&playlist=' + r.id + '&rel=0&modestbranding=1&enablejsapi=1' + org;
+  f.onload = () => f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
+  card.querySelector('.rstage').appendChild(f); reelFrames.set(i, f);
+}
+function reelActivate(i){
+  i = Math.max(0, Math.min(REELS.length - 1, i));
+  if (i === reelIdx) return;
+  for (const [k, f] of reelFrames) if (k !== i) reelMsg(f, 'pauseVideo');
+  reelIdx = i; reelLoad(i); reelLikeState();
+}
+function reelGo(i){
+  if (i < 0 || i > REELS.length - 1){ reelTip(i < 0 ? 'First reel' : 'Last reel'); return; }
+  reelsEl.scrollTo({top: i * (reelsEl.clientHeight || 1), behavior: 'smooth'});
+  reelActivate(i);
+}
+function openReels(){
+  if (reelOn) return;
+  reelOn = true; reelsEl.classList.add('on'); hideRing(); toggleMenu(false); hideVCtl(); vctlHold = 0;
+  reelsEl.scrollTop = 0; reelIdx = -1; reelActivate(0); reelLikeState();
+  setTimeout(() => reelTip('Two fingers up = next reel. Finger swipe works too'), 500);
+}
+function closeReels(){
+  if (!reelOn) return;
+  reelOn = false; reelsEl.classList.remove('on'); sw = null; reelGrab = null;
+  for (const f of reelFrames.values()) reelMsg(f, 'pauseVideo');
+}
+let reelScrollT = 0;
+reelsEl.addEventListener('scroll', () => { clearTimeout(reelScrollT); reelScrollT = setTimeout(() => { if (reelOn) reelActivate(Math.round(reelsEl.scrollTop / (reelsEl.clientHeight || 1))); }, 120); });
+function reelSnap(){ if (reelOn) reelGo(Math.round(reelsEl.scrollTop / (reelsEl.clientHeight || 1))); }
+/* the air gesture: index + middle up, hand thrown up or down */
+const twoUp = Q => { const sz = dist(Q[0], Q[9]) || 1, e = (t, p) => dist(Q[0], Q[t]) > dist(Q[0], Q[p]) * 1.12;
+  return e(8, 6) && e(12, 10) && !e(16, 14) && !e(20, 18) && dist(Q[4], Q[8]) / sz > .45; };
+function reelGesture(P, pointing, size){
+  const now = performance.now();
+  if (pinching || pointing || !twoUp(P)){ sw = null; return; }
+  if (!sw){ sw = {y: P[9][1], t: now}; return; }
+  const dy = P[9][1] - sw.y, ms = now - sw.t;
+  if (Math.abs(dy) > size * .8 && ms < 700){
+    const up = dy < 0; sw = null;
+    reelGo(reelIdx + (up ? 1 : -1));
+    reelTip(up ? 'Next reel' : 'Back');
+  } else if (ms > 900){ sw = {y: P[9][1], t: now}; }
+}
+
 /* ---------- main loop ---------- */
 let prev = performance.now();
 function loop(now){
@@ -1119,6 +1249,11 @@ $('#go').addEventListener('click', async () => {
   setTimeout(() => { restoreLayout(); setInterval(saveLayout, 3000); }, 450);
   if (!motionOK) toast('Motion is off, so things will not stay put');
 });
+/* open the feed straight from a link: .../darshit-ar/?reels=1 (no camera needed) */
+if (new URLSearchParams(location.search).get('reels') !== null){
+  const s = document.getElementById('start'); if (s) s.remove();
+  openReels();
+}
 }
 </script>
 </body>
